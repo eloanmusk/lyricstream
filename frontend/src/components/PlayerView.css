@@ -1,0 +1,586 @@
+/* ═══════════════════════════════════════════════
+   PLAYER ROOT — fills viewport, nothing overflows
+═══════════════════════════════════════════════ */
+.pv-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--void);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ═══════════════════════════════════════════════
+   BLURRED BACKDROP
+═══════════════════════════════════════════════ */
+.pv-backdrop {
+  position: absolute;
+  inset: -8%;
+  z-index: 0;
+  pointer-events: none;
+}
+.pv-backdrop-img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: blur(60px) saturate(1.6) brightness(0.35);
+  transform: scale(1.1);
+}
+.pv-backdrop-scrim {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, transparent 0%, rgba(5,4,10,0.55) 100%),
+    linear-gradient(to bottom, rgba(5,4,10,0.1) 0%, rgba(5,4,10,0.75) 100%);
+}
+
+/* ═══════════════════════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════════════════════ */
+.pv-layout {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ── Top nav ── */
+.pv-nav {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+}
+.pv-btn-back {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 100px;
+  padding: 8px 16px 8px 12px;
+  color: rgba(245,240,232,0.7);
+  font-family: var(--font-mono);
+  font-size: 0.68rem; letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.pv-btn-back:hover {
+  background: rgba(255,255,255,0.12);
+  color: var(--chalk);
+  border-color: rgba(255,255,255,0.22);
+}
+.pv-nav-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: rgba(245,240,232,0.3);
+  text-transform: uppercase;
+}
+
+/* ── Main content area ── */
+.pv-content {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 0;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ═══════════════════════════════════════════════
+   LEFT HERO COLUMN
+═══════════════════════════════════════════════ */
+.pv-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 28px 24px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  gap: 16px;
+  border-right: 1px solid rgba(245,240,232,0.07);
+}
+.pv-hero::-webkit-scrollbar { display: none; }
+
+/* ── Album art ── */
+.pv-art-wrap {
+  position: relative;
+  width: min(100%, 260px);
+  flex-shrink: 0;
+}
+.pv-art-glow {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,160,32,0.22) 0%, transparent 65%);
+  filter: blur(20px);
+  pointer-events: none;
+  animation: glowPulse 4s ease-in-out infinite;
+}
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.6; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+.pv-art {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.08),
+    0 16px 60px rgba(0,0,0,0.7),
+    0 4px 16px rgba(0,0,0,0.4);
+}
+/* Pulsing rings (playing state) */
+.pv-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(232,160,32,0.5);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.pv-ring-2 { inset: -4px; border-radius: 16px; }
+
+/* ── Song meta ── */
+.pv-meta {
+  width: 100%;
+  text-align: center;
+}
+.pv-title {
+  font-family: var(--font-editorial);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--chalk);
+  line-height: 1.35;
+  margin-bottom: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  letter-spacing: -0.01em;
+}
+.pv-artist {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  color: var(--amber);
+  text-transform: uppercase;
+}
+/* ── Up Next ── */
+.pv-up-next {
+  width: 100%;
+  background: rgba(245,240,232,0.04);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 14px;
+  transition: background 0.2s, border-color 0.2s;
+}
+.pv-up-next:hover {
+  background: rgba(245,240,232,0.08);
+  border-color: var(--line-strong);
+}
+.pv-up-next-label {
+  font-family: var(--font-mono);
+  font-size: 0.55rem; letter-spacing: 0.16em;
+  color: var(--amber); text-transform: uppercase;
+  display: block; margin-bottom: 8px;
+}
+.pv-up-next-row { display: flex; align-items: center; gap: 10px; }
+.pv-up-next-thumb {
+  width: 44px; height: 44px; object-fit: cover;
+  border-radius: 3px; flex-shrink: 0; filter: brightness(0.85);
+}
+.pv-up-next-info { min-width: 0; }
+.pv-up-next-title {
+  font-family: var(--font-editorial); font-weight: 600;
+  font-size: 0.82rem; color: var(--chalk);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+.pv-up-next-artist {
+  font-family: var(--font-mono); font-size: 0.6rem;
+  color: var(--chalk-dim); letter-spacing: 0.06em;
+}
+
+.pv-error {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: #e05c5c;
+  text-align: center;
+}
+
+/* ═══════════════════════════════════════════════
+   SEEK BAR — big, draggable, touch-friendly
+═══════════════════════════════════════════════ */
+.pv-seek-area {
+  width: 100%;
+}
+/* The entire tall hit zone — easy to grab */
+.pv-seek-track {
+  position: relative;
+  width: 100%;
+  height: 44px;           /* tall touch target */
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;     /* prevent scroll while dragging */
+}
+.pv-seek-bg {
+  position: absolute;
+  left: 0; right: 0;
+  top: 50%; transform: translateY(-50%);
+  height: 5px;
+  background: rgba(245,240,232,0.15);
+  border-radius: 4px;
+  transition: height 0.15s;
+}
+.pv-seek-track:hover .pv-seek-bg,
+.pv-seek-track.dragging .pv-seek-bg {
+  height: 7px;
+}
+.pv-seek-fill {
+  position: absolute;
+  left: 0;
+  top: 50%; transform: translateY(-50%);
+  height: 5px;
+  background: linear-gradient(90deg, var(--amber), var(--amber-hot));
+  border-radius: 4px;
+  pointer-events: none;
+  transition: width 0.08s linear, height 0.15s;
+  min-width: 0;
+}
+.pv-seek-track:hover .pv-seek-fill,
+.pv-seek-track.dragging .pv-seek-fill {
+  height: 7px;
+}
+/* Thumb */
+.pv-seek-thumb {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 16px; height: 16px;
+  background: var(--amber-hot);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(232,160,32,0.3), 0 2px 8px rgba(0,0,0,0.5);
+  pointer-events: none;
+  transition: transform 0.15s, width 0.15s, height 0.15s;
+  will-change: left;
+}
+.pv-seek-track:hover .pv-seek-thumb,
+.pv-seek-track.dragging .pv-seek-thumb {
+  width: 20px; height: 20px;
+  transform: translate(-50%, -50%) scale(1.1);
+}
+.pv-seek-times {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  color: rgba(245,240,232,0.35);
+  margin-top: 0px;
+}
+
+/* ═══════════════════════════════════════════════
+   PLAYBACK CONTROLS — prev / play / next + volume
+═══════════════════════════════════════════════ */
+.pv-controls {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Three-button row */
+.pv-btn-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+}
+
+/* Prev / Next skip buttons */
+.pv-skip-btn {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: rgba(245,240,232,0.06);
+  border: 1px solid var(--line-strong);
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(245,240,232,0.6);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  flex-shrink: 0;
+}
+.pv-skip-btn:hover:not(.disabled) {
+  background: rgba(245,240,232,0.12);
+  color: var(--chalk);
+  border-color: rgba(245,240,232,0.25);
+}
+.pv-skip-btn.disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+/* Play/Pause — big circle */
+.pv-playpause {
+  width: 68px; height: 68px;
+  border-radius: 50%;
+  background: rgba(232,160,32,0.15);
+  border: 1.5px solid rgba(232,160,32,0.5);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--chalk);
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 0 28px rgba(232,160,32,0.22);
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+  will-change: transform;
+}
+.pv-playpause:hover:not(.is-loading) {
+  background: rgba(232,160,32,0.28);
+  border-color: var(--amber-hot);
+  box-shadow: 0 0 44px rgba(232,160,32,0.38);
+}
+.pv-playpause.is-loading { opacity: 0.5; cursor: not-allowed; }
+
+/* Volume — full width row below */
+.pv-vol {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.pv-vol-slider {
+  -webkit-appearance: none; appearance: none;
+  flex: 1; height: 4px;
+  background: rgba(245,240,232,0.15);
+  border-radius: 2px; outline: none;
+  cursor: pointer;
+}
+.pv-vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  background: rgba(245,240,232,0.55);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.pv-vol-slider::-webkit-slider-thumb:hover { background: var(--chalk); }
+.pv-vol svg { flex-shrink: 0; color: rgba(245,240,232,0.4); }
+
+/* ═══════════════════════════════════════════════
+   RIGHT: LYRICS COLUMN  — key: defined height!
+═══════════════════════════════════════════════ */
+.pv-lyrics-col {
+  /* Must have a defined height for overflow-y: auto to work */
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ═══════════════════════════════════════════════
+   LYRICS STAGE (inside LyricsDisplay)
+═══════════════════════════════════════════════ */
+.ls-stage {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.ls-header {
+  flex-shrink: 0;
+  padding: 16px 40px 12px;
+  border-bottom: 1px solid rgba(245,240,232,0.07);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ls-header-label {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  color: rgba(245,240,232,0.3);
+  text-transform: uppercase;
+}
+.ls-sync-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--amber);
+  animation: syncPulse 1.4s ease-in-out infinite;
+}
+@keyframes syncPulse {
+  0%,100% { opacity: 0.3; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+/* The actual scroll container — MUST have flex: 1 and overflow-y: auto */
+.ls-scroll {
+  flex: 1;
+  min-height: 0;        /* critical for flex children */
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.ls-scroll::-webkit-scrollbar { display: none; }
+
+.ls-inner {
+  padding: 0 40px;
+}
+.ls-spacer-top { height: 45vh; }
+.ls-spacer-bottom { height: 50vh; }
+
+/* Fade masks — absolute over scroll, don't affect layout */
+.ls-fade-top, .ls-fade-bottom {
+  position: absolute; left: 0; right: 0;
+  pointer-events: none; z-index: 4;
+}
+.ls-fade-top {
+  top: 0; height: 80px;
+  background: linear-gradient(to bottom, var(--void) 0%, transparent 100%);
+}
+.ls-fade-bottom {
+  bottom: 0; height: 120px;
+  background: linear-gradient(to top, var(--void) 0%, transparent 100%);
+}
+
+/* ── A single lyric line ── */
+.ls-line {
+  padding: 7px 0;
+  cursor: pointer;
+  position: relative;
+  will-change: opacity, transform, filter;
+  transform: translate3d(0,0,0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  user-select: none;
+}
+.ls-line-text {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.1rem, 2.2vw, 1.65rem);
+  line-height: 1.35;
+  color: var(--chalk);
+  letter-spacing: -0.005em;
+  display: block;
+  transition: color 0.3s;
+}
+.ls-line.is-active .ls-line-text {
+  font-style: normal;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+/* Amber left rule for active */
+.ls-line.is-active::before {
+  content: '';
+  position: absolute;
+  left: -20px; top: 8px; bottom: 8px;
+  width: 3px;
+  background: var(--amber);
+  border-radius: 2px;
+  box-shadow: 0 0 8px var(--amber);
+}
+
+/* Ripple */
+.ls-ripple {
+  position: absolute;
+  width: 32px; height: 32px;
+  margin-left: -16px; margin-top: -16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(232,160,32,0.7);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* States */
+.ls-state {
+  height: 100%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 16px; padding: 40px;
+}
+.ls-state p {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: rgba(245,240,232,0.25);
+  text-align: center;
+  text-transform: uppercase;
+}
+.ls-state p.err { color: rgba(224,92,92,0.6); }
+.ls-loader {
+  display: flex; align-items: flex-end; gap: 4px; height: 22px;
+}
+.ls-loader-bar {
+  width: 3px; background: var(--amber); border-radius: 1px;
+  height: 100%; transform-origin: bottom; will-change: transform;
+}
+
+/* Plain lyrics */
+.ls-plain-scroll {
+  flex: 1; min-height: 0;
+  overflow-y: auto; padding: 32px 40px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232,160,32,0.3) transparent;
+}
+.ls-plain {
+  font-family: var(--font-editorial);
+  font-style: italic; font-size: 1rem;
+  color: rgba(245,240,232,0.55);
+  white-space: pre-wrap; line-height: 2;
+}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE — MOBILE FIRST BELOW 768px
+═══════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .pv-root { position: relative; min-height: 100dvh; overflow-y: auto; overflow-x: hidden; }
+  .pv-layout { height: auto; min-height: 100dvh; overflow: visible; }
+
+  .pv-content {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    overflow: visible;
+    height: auto;
+  }
+
+  /* Art hero takes natural height */
+  .pv-hero {
+    border-right: none;
+    border-bottom: 1px solid rgba(245,240,232,0.07);
+    overflow: visible;
+    padding: 8px 20px 20px;
+  }
+  .pv-art-wrap { width: min(100%, 220px); }
+
+  /* Lyrics column — fixed height, must scroll internally */
+  .pv-lyrics-col {
+    height: 60dvh;
+    min-height: 380px;
+  }
+
+  .ls-inner { padding: 0 20px; }
+  .ls-header { padding: 12px 20px 10px; }
+  .ls-line-text { font-size: clamp(1rem, 4.5vw, 1.3rem); }
+  .ls-line.is-active::before { left: -12px; }
+  .ls-spacer-top { height: 35vh; }
+  .ls-spacer-bottom { height: 40vh; }
+
+  .pv-nav { padding: 12px 16px; }
+  .pv-playpause { width: 60px; height: 60px; }
+}
+
+@media (max-width: 400px) {
+  .pv-art-wrap { width: min(100%, 180px); }
+}

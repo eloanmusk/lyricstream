@@ -1,0 +1,47 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Martian+Mono:wght@300;400;500&family=Unbounded:wght@200;300;400;700;900&display=swap');
+
+:root {
+  --void: #05040a;
+  --void-1: #0b0a12;
+  --void-2: #13111c;
+  --ink: #1a1826;
+
+  --chalk: #f5f0e8;
+  --chalk-dim: rgba(245, 240, 232, 0.45);
+  --chalk-ghost: rgba(245, 240, 232, 0.12);
+
+  --amber: #e8a020;
+  --amber-hot: #ffbe3c;
+  --amber-glow: rgba(232, 160, 32, 0.18);
+  --amber-pulse: rgba(232, 160, 32, 0.06);
+
+  --line: rgba(245, 240, 232, 0.07);
+  --line-strong: rgba(245, 240, 232, 0.14);
+
+  --font-display: 'Unbounded', sans-serif;
+  --font-editorial: 'Playfair Display', Georgia, serif;
+  --font-mono: 'Martian Mono', 'Courier New', monospace;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root, .app-root {
+  width: 100%; height: 100%; min-height: 100vh;
+}
+
+body {
+  background: var(--void);
+  color: var(--chalk);
+  font-family: var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+  cursor: crosshair;
+}
+
+::-webkit-scrollbar { width: 2px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--amber); border-radius: 1px; }
+
+::selection { background: var(--amber); color: var(--void); }
